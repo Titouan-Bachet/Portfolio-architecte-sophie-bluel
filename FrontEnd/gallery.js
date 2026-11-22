@@ -55,6 +55,39 @@ function displayModaleWorks(travauxModale) {
     }
 }
 
+// Gérer l'ouverture, la fermeture et les vues de la modale
+function gererModale() {
+    const overlay = document.querySelector(".modale-overlay");
+    const boutonModifier = document.querySelector(".bouton-modifier");
+    const boutonFermer = document.querySelector(".modale-fermer");
+    const vueGalerie = document.querySelector(".modale-vue-galerie");
+    const vueAjout = document.querySelector(".modale-vue-ajout");
+    const btnAjoutPhoto = document.querySelector(".modale-bouton-ajouter");
+    const btnRetour = document.querySelector(".modale-retour");
+
+    boutonModifier.addEventListener("click", function () {
+        overlay.classList.remove("cache");
+        vueAjout.classList.add("cache");
+        vueGalerie.classList.remove("cache");
+    });
+    boutonFermer.addEventListener("click", function () {
+        overlay.classList.add("cache");
+    });
+    overlay.addEventListener("click", function (event) {
+        if (event.target === overlay) {
+            overlay.classList.add("cache");
+        }
+    });
+    btnAjoutPhoto.addEventListener("click", function () {
+        vueGalerie.classList.add("cache");
+        vueAjout.classList.remove("cache");
+    });
+    btnRetour.addEventListener("click", function () {
+        vueAjout.classList.add("cache");
+        vueGalerie.classList.remove("cache");
+    });
+}
+
 // Mettre en vert le bouton cliqué
 function activerBouton(boutonClique) {
     const tousLesBoutons = document.querySelectorAll(".filters button");
@@ -112,6 +145,7 @@ async function init() {
     if (token) {
         document.body.classList.add("mode-edition");
         displayModaleWorks(listeTravaux);
+        gererModale();
         const lienLogin = document.querySelector("#lien-login");
         lienLogin.textContent = "logout";
         lienLogin.addEventListener("click", function (event) {
