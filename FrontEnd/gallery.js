@@ -20,6 +20,7 @@ function displayWorks(travauxAAfficher) {
 
     for (const travail of travauxAAfficher) {
         const figure = document.createElement("figure");
+        figure.dataset.id = travail.id;
 
         const img = document.createElement("img");
         img.src = travail.imageUrl;
@@ -48,6 +49,23 @@ function displayModaleWorks(travauxModale) {
         const boutonSupprimer = document.createElement("button");
         boutonSupprimer.classList.add("bouton-supprimer");
         boutonSupprimer.innerHTML = '<i class="fa-solid fa-trash-can"></i>';
+        boutonSupprimer.addEventListener("click", async function () {
+            const token = localStorage.getItem("token");
+            const suppression = await fetch("http://localhost:5678/api/works/" + travail.id, {
+                method: "DELETE",
+                headers: { Authorization: "Bearer " + token },
+            });
+
+            if (suppression.ok) {
+                console.log("Travail supprimé");
+                figure.remove();
+                const figureGalerie = document.querySelector('.gallery figure[data-id="' + travail.id + '"]');
+                figureGalerie.remove();
+            } else {
+                console.log("Erreur de suppression");
+            }
+
+        });
 
         figure.appendChild(img);
         figure.appendChild(boutonSupprimer);
