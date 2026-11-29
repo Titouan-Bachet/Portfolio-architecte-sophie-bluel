@@ -109,6 +109,7 @@
 				<h3>Ajout photo</h3>
 				<form class="modale-formulaire">
 					<div class="zone-ajout-image">
+						<img class="preview-image cache" alt="Aperçu de l'image">
 						<i class="fa-regular fa-image"></i>
 						<label for="image" class="bouton-ajout-image">+ Ajouter photo</label>
 						<input type="file" id="image" name="image" accept="image/png, image/jpeg">
@@ -119,7 +120,10 @@
 					<input type="text" id="titre" name="titre">
 
 					<label for="categorie">Catégorie</label>
-					<select id="categorie" name="categorie"></select>
+					<select id="categorie" name="categorie">
+						 <option value=""></option>
+					</select>
+					<p class="erreur-ajout"></p>
 					<hr>
 					<input type="submit" value="Valider">
 				</form>

@@ -400,6 +400,10 @@ input[type="submit"],
 	border-radius: 60px;
 }
 
+.modale-formulaire input[type="submit"].actif {
+    background-color: #1D6154;
+}
+
 .modale-bouton-ajouter {
 	width: 237px;
 	height: 36px;
@@ -571,6 +575,14 @@ footer nav ul {
 	background-color: #A7A7A7;
 	border: none;
 	margin: 0 auto;
+}
+
+.preview-image {
+	height: 100%;
+}
+
+.erreur-ajout {
+	color: red;
 }
 
 .cache {

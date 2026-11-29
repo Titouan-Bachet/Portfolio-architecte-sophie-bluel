@@ -74,7 +74,62 @@ function displayModaleWorks(travauxModale) {
         figure.appendChild(img);
         figure.appendChild(boutonSupprimer);
         galerieModale.appendChild(figure);
+    };
+};
+
+function displayCategoriesModale(listeCategories) {
+    const selectCategorie = document.querySelector("#categorie");
+
+    for (const categorie of listeCategories) {
+        const option = document.createElement("option");
+        option.value = categorie.id;
+        option.textContent = categorie.name;
+        selectCategorie.appendChild(option);
     }
+}
+
+function gererPreview() {
+    const ajoutImage = document.querySelector("#image");
+    ajoutImage.addEventListener("change", function () {
+        const preview = document.querySelector(".preview-image");
+        const icone = document.querySelector(".zone-ajout-image i");
+        const texte = document.querySelector(".zone-ajout-image p");
+        const bouton = document.querySelector(".bouton-ajout-image");
+        icone.classList.add("cache");
+        texte.classList.add("cache");
+        bouton.classList.add("cache");
+        preview.src = URL.createObjectURL(ajoutImage.files[0]);
+        preview.classList.remove("cache");
+
+    });
+}
+
+function gererFormulaireAjout() {
+    const formulaire = document.querySelector(".modale-formulaire");
+    const image = document.querySelector("#image");
+    const titre = document.querySelector("#titre");
+    const categorie = document.querySelector("#categorie");
+    const messageErreur = document.querySelector(".erreur-ajout");
+    const boutonValider = document.querySelector('.modale-formulaire input[type="submit"]');
+
+    formulaire.addEventListener("input", function () {
+
+        if (image.files[0] === undefined || titre.value === "" || categorie.value === "") {
+            boutonValider.classList.remove("actif");
+        } else {
+            boutonValider.classList.add("actif");
+        }
+    });
+
+    formulaire.addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        if (image.files[0] === undefined || titre.value === "" || categorie.value === "") {
+            messageErreur.textContent = "Veuillez remplir tous les champs";
+        } else {
+            messageErreur.textContent = "";
+        }
+    });
 }
 
 // Gérer l'ouverture, la fermeture et les vues de la modale
@@ -167,7 +222,10 @@ async function init() {
     if (token) {
         document.body.classList.add("mode-edition");
         displayModaleWorks(listeTravaux);
+        displayCategoriesModale(categoriesRecues);
         gererModale();
+        gererPreview();
+        gererFormulaireAjout();
         const lienLogin = document.querySelector("#lien-login");
         lienLogin.textContent = "logout";
         lienLogin.addEventListener("click", function (event) {
