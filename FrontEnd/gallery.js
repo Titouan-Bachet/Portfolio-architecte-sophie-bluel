@@ -61,6 +61,10 @@ function displayModaleWorks(travauxModale) {
                 figure.remove();
                 const figureGalerie = document.querySelector('.gallery figure[data-id="' + travail.id + '"]');
                 figureGalerie.remove();
+                const position = travauxModale.findIndex(function (element) {
+                    return element.id === travail.id;
+                });
+                travauxModale.splice(position, 1);
             } else {
                 console.log("Erreur de suppression");
             }
