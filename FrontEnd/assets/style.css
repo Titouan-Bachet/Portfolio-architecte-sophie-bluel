@@ -585,6 +585,10 @@ footer nav ul {
 	color: red;
 }
 
+.erreur-ajout.succes {
+color: #1D6154;
+}
+
 .cache {
 	display: none;
 }
