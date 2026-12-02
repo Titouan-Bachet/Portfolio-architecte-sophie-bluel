@@ -74,8 +74,8 @@ function displayModaleWorks(travauxModale) {
         figure.appendChild(img);
         figure.appendChild(boutonSupprimer);
         galerieModale.appendChild(figure);
-    };
-};
+    }
+}
 
 function displayCategoriesModale(listeCategories) {
     const selectCategorie = document.querySelector("#categorie");
@@ -102,6 +102,25 @@ function gererPreview() {
         preview.classList.remove("cache");
 
     });
+}
+
+function viderFormulaire() {
+    const formulaire = document.querySelector(".modale-formulaire");
+    const preview = document.querySelector(".preview-image");
+    const icone = document.querySelector(".zone-ajout-image i");
+    const texte = document.querySelector(".zone-ajout-image p");
+    const bouton = document.querySelector(".bouton-ajout-image");
+    const boutonValider = document.querySelector('.modale-formulaire input[type="submit"]');
+    const messageErreur = document.querySelector(".erreur-ajout");
+
+    formulaire.reset();
+    preview.classList.add("cache");
+    icone.classList.remove("cache");
+    texte.classList.remove("cache");
+    bouton.classList.remove("cache");
+    boutonValider.classList.remove("actif");
+    messageErreur.textContent = "";
+    messageErreur.classList.remove("succes");
 }
 
 function gererFormulaireAjout() {
@@ -142,6 +161,7 @@ function gererFormulaireAjout() {
             });
 
             if (reponse.ok) {
+                viderFormulaire(); 
                 messageErreur.textContent = "Projet ajouté avec succès";
                 messageErreur.classList.add("succes");
             } else {
@@ -166,6 +186,7 @@ function gererModale() {
         overlay.classList.remove("cache");
         vueAjout.classList.add("cache");
         vueGalerie.classList.remove("cache");
+        viderFormulaire(); 
     });
     boutonFermer.addEventListener("click", function () {
         overlay.classList.add("cache");
