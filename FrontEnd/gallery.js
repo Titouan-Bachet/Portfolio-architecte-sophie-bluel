@@ -146,7 +146,7 @@ function gererFormulaireAjout(travaux) {
     const boutonValider = document.querySelector('.modale-formulaire input[type="submit"]');
 
     formulaire.addEventListener("input", function () {
-        if (image.files[0] === undefined || titre.value === "" || categorie.value === "") {
+        if (image.files[0] === undefined || titre.value.trim() === "" || categorie.value === "") {
             boutonValider.classList.remove("actif");
         } else {
             boutonValider.classList.add("actif");
@@ -156,14 +156,17 @@ function gererFormulaireAjout(travaux) {
     formulaire.addEventListener("submit", async function (event) {
         event.preventDefault();
 
-        if (image.files[0] === undefined || titre.value === "" || categorie.value === "") {
+        if (image.files[0] === undefined || titre.value.trim() === "" || categorie.value === "") {
             messageErreur.textContent = "Veuillez remplir tous les champs";
+            messageErreur.classList.remove("succes");
+        } else if ((image.files[0].type !== "image/png" && image.files[0].type !== "image/jpeg") || image.files[0].size > 4 * 1024 * 1024) {
+            messageErreur.textContent = "L'image doit être au format jpg ou png, et faire 4 Mo maximum";
             messageErreur.classList.remove("succes");
         } else {
             messageErreur.textContent = "";
             const ajoutTravail = new FormData();
             ajoutTravail.append("image", image.files[0]);
-            ajoutTravail.append("title", titre.value);
+            ajoutTravail.append("title", titre.value.trim());
             ajoutTravail.append("category", categorie.value);
 
             const token = localStorage.getItem("token");
