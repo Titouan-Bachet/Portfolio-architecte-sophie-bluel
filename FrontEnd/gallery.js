@@ -14,25 +14,71 @@ async function getCategories() {
 
 
 // Afficher les travaux dans la galerie
+function creerFigureGalerie(travail) {
+
+    const figure = document.createElement("figure");
+    figure.dataset.id = travail.id;
+
+    const img = document.createElement("img");
+    img.src = travail.imageUrl;
+    img.alt = travail.title;
+
+    const figcaption = document.createElement("figcaption");
+    figcaption.textContent = travail.title;
+
+    figure.appendChild(img);
+    figure.appendChild(figcaption);
+
+    return figure;
+
+}
+
 function displayWorks(travauxAAfficher) {
     const gallery = document.querySelector(".gallery");
     gallery.innerHTML = "";
 
     for (const travail of travauxAAfficher) {
-        const figure = document.createElement("figure");
-        figure.dataset.id = travail.id;
-
-        const img = document.createElement("img");
-        img.src = travail.imageUrl;
-        img.alt = travail.title;
-
-        const figcaption = document.createElement("figcaption");
-        figcaption.textContent = travail.title;
-
-        figure.appendChild(img);
-        figure.appendChild(figcaption);
+        const figure = creerFigureGalerie(travail);
         gallery.appendChild(figure);
     }
+}
+
+function creerFigureModale(travail, travauxModale) {
+    const figure = document.createElement("figure");
+
+    const img = document.createElement("img");
+    img.src = travail.imageUrl;
+    img.alt = travail.title;
+
+    const boutonSupprimer = document.createElement("button");
+    boutonSupprimer.classList.add("bouton-supprimer");
+    boutonSupprimer.innerHTML = '<i class="fa-solid fa-trash-can"></i>';
+    boutonSupprimer.addEventListener("click", async function () {
+        const token = localStorage.getItem("token");
+        const suppression = await fetch("http://localhost:5678/api/works/" + travail.id, {
+            method: "DELETE",
+            headers: { Authorization: "Bearer " + token },
+        });
+
+        if (suppression.ok) {
+            console.log("Travail supprimé");
+            figure.remove();
+            const figureGalerie = document.querySelector('.gallery figure[data-id="' + travail.id + '"]');
+            figureGalerie.remove();
+            const position = travauxModale.findIndex(function (element) {
+                return element.id === travail.id;
+            });
+            travauxModale.splice(position, 1);
+        } else {
+            console.log("Erreur de suppression");
+        }
+
+    });
+
+    figure.appendChild(img);
+    figure.appendChild(boutonSupprimer);
+
+    return figure;
 }
 
 function displayModaleWorks(travauxModale) {
@@ -40,39 +86,7 @@ function displayModaleWorks(travauxModale) {
     galerieModale.innerHTML = "";
 
     for (const travail of travauxModale) {
-        const figure = document.createElement("figure");
-
-        const img = document.createElement("img");
-        img.src = travail.imageUrl;
-        img.alt = travail.title;
-
-        const boutonSupprimer = document.createElement("button");
-        boutonSupprimer.classList.add("bouton-supprimer");
-        boutonSupprimer.innerHTML = '<i class="fa-solid fa-trash-can"></i>';
-        boutonSupprimer.addEventListener("click", async function () {
-            const token = localStorage.getItem("token");
-            const suppression = await fetch("http://localhost:5678/api/works/" + travail.id, {
-                method: "DELETE",
-                headers: { Authorization: "Bearer " + token },
-            });
-
-            if (suppression.ok) {
-                console.log("Travail supprimé");
-                figure.remove();
-                const figureGalerie = document.querySelector('.gallery figure[data-id="' + travail.id + '"]');
-                figureGalerie.remove();
-                const position = travauxModale.findIndex(function (element) {
-                    return element.id === travail.id;
-                });
-                travauxModale.splice(position, 1);
-            } else {
-                console.log("Erreur de suppression");
-            }
-
-        });
-
-        figure.appendChild(img);
-        figure.appendChild(boutonSupprimer);
+        const figure = creerFigureModale(travail, travauxModale);
         galerieModale.appendChild(figure);
     }
 }
@@ -123,7 +137,7 @@ function viderFormulaire() {
     messageErreur.classList.remove("succes");
 }
 
-function gererFormulaireAjout() {
+function gererFormulaireAjout(travaux) {
     const formulaire = document.querySelector(".modale-formulaire");
     const image = document.querySelector("#image");
     const titre = document.querySelector("#titre");
@@ -161,7 +175,14 @@ function gererFormulaireAjout() {
             });
 
             if (reponse.ok) {
-                viderFormulaire(); 
+                const nouveauTravail = await reponse.json();
+                nouveauTravail.categoryId = Number(nouveauTravail.categoryId);
+                travaux.push(nouveauTravail);
+                const figureGalerie = creerFigureGalerie(nouveauTravail);
+                document.querySelector(".gallery").appendChild(figureGalerie);
+                const figureModale = creerFigureModale(nouveauTravail, travaux);
+                document.querySelector(".modale-galerie").appendChild(figureModale);
+                viderFormulaire();
                 messageErreur.textContent = "Projet ajouté avec succès";
                 messageErreur.classList.add("succes");
             } else {
@@ -186,7 +207,7 @@ function gererModale() {
         overlay.classList.remove("cache");
         vueAjout.classList.add("cache");
         vueGalerie.classList.remove("cache");
-        viderFormulaire(); 
+        viderFormulaire();
     });
     boutonFermer.addEventListener("click", function () {
         overlay.classList.add("cache");
@@ -266,7 +287,7 @@ async function init() {
         displayCategoriesModale(categoriesRecues);
         gererModale();
         gererPreview();
-        gererFormulaireAjout();
+        gererFormulaireAjout(listeTravaux);
         const lienLogin = document.querySelector("#lien-login");
         lienLogin.textContent = "logout";
         lienLogin.addEventListener("click", function (event) {
