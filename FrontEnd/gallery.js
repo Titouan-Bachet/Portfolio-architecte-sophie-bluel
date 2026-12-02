@@ -113,7 +113,6 @@ function gererFormulaireAjout() {
     const boutonValider = document.querySelector('.modale-formulaire input[type="submit"]');
 
     formulaire.addEventListener("input", function () {
-
         if (image.files[0] === undefined || titre.value === "" || categorie.value === "") {
             boutonValider.classList.remove("actif");
         } else {
@@ -121,13 +120,34 @@ function gererFormulaireAjout() {
         }
     });
 
-    formulaire.addEventListener("submit", function (event) {
+    formulaire.addEventListener("submit", async function (event) {
         event.preventDefault();
 
         if (image.files[0] === undefined || titre.value === "" || categorie.value === "") {
             messageErreur.textContent = "Veuillez remplir tous les champs";
+            messageErreur.classList.remove("succes");
         } else {
             messageErreur.textContent = "";
+            const ajoutTravail = new FormData();
+            ajoutTravail.append("image", image.files[0]);
+            ajoutTravail.append("title", titre.value);
+            ajoutTravail.append("category", categorie.value);
+
+            const token = localStorage.getItem("token");
+
+            const reponse = await fetch("http://localhost:5678/api/works", {
+                method: "POST",
+                headers: { Authorization: "Bearer " + token },
+                body: ajoutTravail,
+            });
+
+            if (reponse.ok) {
+                messageErreur.textContent = "Projet ajouté avec succès";
+                messageErreur.classList.add("succes");
+            } else {
+                messageErreur.textContent = "Erreur lors de l'ajout du projet";
+                messageErreur.classList.remove("succes");
+            }
         }
     });
 }
