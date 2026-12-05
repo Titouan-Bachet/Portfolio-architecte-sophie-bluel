@@ -146,6 +146,8 @@ function gererFormulaireAjout(travaux) {
     const boutonValider = document.querySelector('.modale-formulaire input[type="submit"]');
 
     formulaire.addEventListener("input", function () {
+        messageErreur.textContent = "";
+        messageErreur.classList.remove("succes");
         if (image.files[0] === undefined || titre.value.trim() === "" || categorie.value === "") {
             boutonValider.classList.remove("actif");
         } else {
