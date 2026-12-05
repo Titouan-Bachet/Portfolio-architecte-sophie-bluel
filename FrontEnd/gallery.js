@@ -13,7 +13,7 @@ async function getCategories() {
 }
 
 
-// Afficher les travaux dans la galerie
+// Créer la figure d'un travail pour la galerie principale
 function creerFigureGalerie(travail) {
 
     const figure = document.createElement("figure");
@@ -33,6 +33,7 @@ function creerFigureGalerie(travail) {
 
 }
 
+// Afficher les travaux dans la galerie principale
 function displayWorks(travauxAAfficher) {
     const gallery = document.querySelector(".gallery");
     gallery.innerHTML = "";
@@ -43,6 +44,7 @@ function displayWorks(travauxAAfficher) {
     }
 }
 
+// Créer la figure d'un travail pour la modale, avec son bouton de suppression
 function creerFigureModale(travail, travauxModale) {
     const figure = document.createElement("figure");
 
@@ -61,7 +63,6 @@ function creerFigureModale(travail, travauxModale) {
         });
 
         if (suppression.ok) {
-            console.log("Travail supprimé");
             figure.remove();
             const figureGalerie = document.querySelector('.gallery figure[data-id="' + travail.id + '"]');
             figureGalerie.remove();
@@ -69,8 +70,6 @@ function creerFigureModale(travail, travauxModale) {
                 return element.id === travail.id;
             });
             travauxModale.splice(position, 1);
-        } else {
-            console.log("Erreur de suppression");
         }
 
     });
@@ -81,6 +80,7 @@ function creerFigureModale(travail, travauxModale) {
     return figure;
 }
 
+// Afficher les travaux dans la galerie de la modale
 function displayModaleWorks(travauxModale) {
     const galerieModale = document.querySelector(".modale-galerie");
     galerieModale.innerHTML = "";
@@ -91,6 +91,7 @@ function displayModaleWorks(travauxModale) {
     }
 }
 
+// Remplir la liste des catégories du formulaire d'ajout
 function displayCategoriesModale(listeCategories) {
     const selectCategorie = document.querySelector("#categorie");
 
@@ -102,6 +103,7 @@ function displayCategoriesModale(listeCategories) {
     }
 }
 
+// Afficher l'aperçu de l'image choisie dans le formulaire d'ajout
 function gererPreview() {
     const ajoutImage = document.querySelector("#image");
     ajoutImage.addEventListener("change", function () {
@@ -118,6 +120,7 @@ function gererPreview() {
     });
 }
 
+// Remettre le formulaire d'ajout à zéro
 function viderFormulaire() {
     const formulaire = document.querySelector(".modale-formulaire");
     const preview = document.querySelector(".preview-image");
@@ -137,6 +140,7 @@ function viderFormulaire() {
     messageErreur.classList.remove("succes");
 }
 
+// Vérifier le formulaire d'ajout et envoyer le nouveau projet à l'API
 function gererFormulaireAjout(travaux) {
     const formulaire = document.querySelector(".modale-formulaire");
     const image = document.querySelector("#image");
@@ -300,8 +304,6 @@ async function init() {
             localStorage.removeItem("token");
             window.location.href = "index.html";
         });
-    } else {
-        console.log("Visiteur");
     }
 }
 
